@@ -10,6 +10,7 @@ import './style.css'
 function App({ user, logout }) {
   const staff = user.role === 'IT staff'
   const [category, setCategory] = useState('All categories')
+  const [priority, setPriority] = useState('All Priorities')
   const [tickets, setTickets] = useState([])
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
@@ -38,6 +39,7 @@ function App({ user, logout }) {
 
   function clear() {
     setCategory('All categories')
+    setPriority('All Priorities')
     setSearch('')
     setFilter('All tickets')
   }
@@ -85,6 +87,7 @@ function App({ user, logout }) {
     (t) =>
       matches(t, filter) &&
       (category === 'All categories' || t.category === category) &&
+      (priority === 'All Priorities' || t.priority === priority) &&
       (t.title + ' ' + t.location)
         .toLowerCase()
         .includes(search.trim().toLowerCase()),
@@ -147,6 +150,16 @@ function App({ user, logout }) {
               >
                 {['All categories', ...categories].map((c) => (
                   <option key={c}>{c}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Priority filter"
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+              >
+                <option>All Priorities</option>
+                {priorities.map((p) => (
+                  <option key={p}>{p}</option>
                 ))}
               </select>
               <input

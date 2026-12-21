@@ -59,12 +59,22 @@ test('Ticket API with an isolated local MongoDB collection', async (t) => {
   assert.equal(user.role, 'Student')
   assert.notEqual((await db.users.findOne()).passwordHash, student.password)
   await auth('register', student, 409)
+  await auth('register', { ...student, email: 'not-an-email' }, 400)
+  await auth('register', { ...student, email: 'noatsign.com' }, 400)
+  await auth('register', { ...student, email: 'missingdot@example' }, 400)
+  await auth('register', { ...student, password: 'abc' }, 400)
+  await auth('register', { ...student, password: 'seven77' }, 400)
+  await auth('register', { ...student, email: 'STUDENT@EXAMPLE.COM' }, 409)
+  await auth('register', { ...student, email: 'Student@Example.com' }, 409)
+  await auth('login', { email: 'nonexistent@example.com', password: 'whatever-123' }, 401)
   const input = {
     title: '  Broken monitor ',
     location: 'Lab 3',
     priority: 'High',
   }
   await call('POST', '', 400, { ...input, title: '   ' })
+  await call('POST', '', 400, { ...input, title: '' })
+  await call('POST', '', 400, { ...input, category: 'Plumbing' })
   await call('POST', '', 400, { ...input, priority: 'Urgent' })
   assert.equal(await tickets.countDocuments(), 0)
   const ticket = await call('POST', '', 201, input)

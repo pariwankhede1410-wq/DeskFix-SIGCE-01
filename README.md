@@ -1,106 +1,113 @@
-# DeskFix • SIGCE campus help desk
+# DeskFix | SIGCE campus IT help desk
 
-**Smt. Indira Gandhi College of Engineering** · Student-built local prototype. Use fictional data. This demo does not connect to college accounts.
+DeskFix helps students at **Smt. Indira Gandhi College of Engineering** report equipment problems and follow repairs. A student can describe a flickering screen, specify the lab and PC, and check the technician's reply on the same ticket. IT staff can review the queue, prioritize work and record each status change.
 
-![College login page](docs/login.png)
+This is a local MERN prototype with its own accounts. Use fictional data. The app has no connection to college systems.
 
-A lab coordinator can lose track of repairs reported in chats and hallway conversations. DeskFix gives the coordinator one searchable queue with the location, priority and status history of each issue.
+> **Version note** — This README describes the `code0-improvements` branch. The uppercase duplicate-registration check and priority dropdown were added after the original submission. The original screenshots show the earlier interface.
 
-![Ticket queue with student and example repairs](docs/queue.png)
+![DeskFix sign-in screen](docs/login.png)
 
-## Quick start
+## Run from source
 
-### Windows x64 portable package
+Install Git and Node.js 24 with npm. The first run needs internet access for packages and the local MongoDB binary. From a checkout of the version you want to review, open a terminal in the folder containing `package.json`. On Windows, run these commands one at a time.
 
-Extract the whole ZIP into a short local path such as D:\DeskFix. Double-click START.cmd. Leave that window open. Chrome or your default browser should open automatically. Otherwise use the exact local URL printed in the window. It normally uses http://127.0.0.1:4000 and changes port when 4000 is busy. Click **Try live demo** for four interactive sample tickets. Each new demo has a private queue separate from registered users. Demo documents expire after about a day. Sign out to end a demo.
-
-The Windows package includes Node, MongoDB, the compiled React app and backend packages. It needs 64-bit Windows on an x86-64 processor with AVX. No npm install or MongoDB service is needed. Close older DeskFix windows before starting. If Windows reports a missing VCRUNTIME140 or MSVCP140 component, the Microsoft Visual C++ redistributable from the MongoDB distribution is in runtime/mongo/vc_redist.x64.exe. The launcher does not run that installer. Windows data is saved under %LOCALAPPDATA%\DeskFixSIGCE\data. No records from older ZIP folders are imported. Press Ctrl+C to stop.
-
-### Full account workflow
-
-Choose **New here? Create account** and create a Student account with a test email and a unique password. No email is sent. After registration you are signed in.
-
-To test staff access, sign out and create another account with a different email. Choose IT staff and paste the registration code shown in the running server window. The code changes each time the server starts. Returning staff use their email and password only. Keep the code out of screenshots and Git.
-
-### Source checkout for GitHub and VS Code
-
-Install Node.js 24 LTS. The first source run requires internet for npm and the MongoDB binary. Use a new folder for source development. The source checkout uses its own database by default.
- 
-Open the folder containing this README and package.json in VS Code. Use Terminal > New Terminal. These commands work in Windows Command Prompt and PowerShell. Do not run two copies at once.
-
-~~~cmd
+```powershell
 npm.cmd ci
 npm.cmd start
-~~~
+```
 
-For an optional staff queue, run npm.cmd run sample before npm.cmd start. It adds four fictional tickets only to an empty collection. Only staff can see these unassigned tickets. Stop DeskFix before running it. On macOS or Linux use npm in place of npm.cmd.
+On macOS or Linux use `npm` in place of `npm.cmd`. The start script builds React with Vite, then starts Express. Open the address printed by the server, usually [http://127.0.0.1:4000](http://127.0.0.1:4000). Keep the terminal open. Press **Ctrl+C** to stop.
 
-In the source checkout, mongodb-memory-server-core starts a real MongoDB process bound to loopback. WiredTiger saves records in .deskfix-data inside this project. Keep that folder when moving your local installation. Tests use a separate disposable database. The application works without a Windows MongoDB service.
+**For live React edits**, keep Express on port 4000 and run `npm.cmd run dev` in a second terminal. Open [http://localhost:5173](http://localhost:5173). Vite forwards API requests to port 4000. Restart the server after backend edits.
 
-**Alternative connection.** If the binary download is blocked, install MongoDB Community Server and start its service. Copy .env.example to .env in the project root and run npm.cmd start. For Atlas, replace the URI in .env with your own connection string including a database name. Switching connections selects a different database. Never commit credentials or the local database. Integration tests still require the isolated MongoDB binary. If mongod is already installed you can set MONGOMS_SYSTEM_BINARY in the terminal environment to its full executable path.
+**For the separate Windows portable package**, extract the entire ZIP and open `START.cmd`. This edition uses bundled Node.js, MongoDB and a prebuilt `dist` folder. It stores data under `%LOCALAPPDATA%\DeskFixSIGCE\data`. To preview frontend source edits, rebuild the frontend first. The GitHub checkout uses the setup above.
 
-**Development.** npm.cmd start builds React and serves it from Express. For live React edits keep that terminal running and run npm.cmd run dev in a second terminal. Open http://localhost:5173. Vite proxies /api requests to Express. Restart the backend after server changes.
+## Try a repair workflow
 
-## Workflow
+Select **Try live demo** on the sign-in page. Each demo opens a separate staff queue with four fictional tickets. It leaves registered users' tickets untouched.
 
-1. Students and staff can create issues with a location, category and priority. Students see their own records. Staff see all records. Status starts at Open.
-2. Click a counter to filter. Search by issue or location. Sort by priority to see urgent work first.
-3. Use Edit for corrections. Staff can change status to In progress or Resolved. Reopen a ticket by choosing Open.
-4. Expand History to read changes, post a note, or delete a ticket after confirmation. Reload to see a reply from another user.
+1. Choose **High** in the priority dropdown beside the category filter. Two tickets should remain.
+2. Click the **Open** status card. Only the Wi-Fi issue should remain.
+3. Choose **Printing** as the category. The queue should be empty. Click **Clear filters** to bring back all four tickets.
+4. Change a ticket to **In progress**, expand its history, add a repair note and choose **Resolved**. Check that both changes appear in order.
 
-[Mobile view with a resolved ticket](docs/history.png)
+The count beside **Tickets** follows the filters. The status cards count all tickets available to the signed-in user. Search matches the issue or location. Sorting by priority puts urgent tickets first.
+
+![Staff queue and repair controls](docs/queue.png)
+
+### Student and staff accounts
+
+- **Student** — Choose **New here? Create account** with a fictional email and a unique test password. Create a ticket with an issue, location, category and priority. Students can view, edit, annotate and delete their own tickets.
+- **IT staff** — Sign out and register with a different email. Choose **IT staff** and enter the temporary registration code from the running server terminal. Staff can see all regular tickets and change their status. The code changes on restart. Keep it out of screenshots and source control.
+- **Follow-up** — Sign back in as the student to check the timeline and staff notes. Refresh to see another user's latest changes. [View the mobile ticket history](docs/history.png).
 
 ## Architecture
 
-React 19 and Vite render the interface. Node.js runs Express 5 and the MongoDB driver. One package.json and one port keep the local demo simple.
+React 19 renders the interface. The browser sends JSON to Express 5 running on Node.js. Express checks the session and validates input before the MongoDB Node.js driver reads or writes records.
 
-| File | Responsibility |
+| Files | Responsibility |
 | --- | --- |
-| client/Auth.jsx | Sign-in, registration, session restoration and logout |
-| server/auth.js | Credential checks, staff enrollment, session cookies and ticket ownership |
-| client/main.jsx | State, API actions, filters and counters |
-| client/TicketForm.jsx | Create and edit form |
-| client/Ticket.jsx | Queue row, status control and timeline |
-| client/api.js | Fetch requests, errors and empty responses |
-| server/start.js | Application startup and shutdown |
-| server/database.js | MongoDB connection, index and test isolation |
-| server/app.js | HTTP routes, persistence and error handling |
-| server/ticket.js | Validation and ticket creation |
-| options.js | Shared status and priority choices |
+| `client/Auth.jsx`, `client/api.js` | Registration, sign-in, session restoration, requests and API errors |
+| `client/main.jsx`, `options.js` | Dashboard state, shared choices, search, filters and sorting |
+| `client/TicketForm.jsx`, `client/Ticket.jsx` | Ticket form, status controls, notes and timeline |
+| `server/start.js`, `server/database.js` | Startup, shutdown, database connections and indexes |
+| `server/auth.js` | Password hashing with bcryptjs, sessions, staff registration and owner restrictions |
+| `server/app.js`, `server/ticket.js` | HTTP endpoints, validation, database writes and error responses |
 
-Each MongoDB document includes _id, title, location, priority, category, reporter, ownerId, notes, status, createdAt and history. The createdAt index supports newest-first listing. A single MongoDB update sets status and appends a timestamp. Repeating the current status leaves history unchanged.
+### Data storage
 
-| Route | Input or result | Success |
+By default, `mongodb-memory-server-core` starts a real local MongoDB process. The source checkout keeps its data in `.deskfix-data`. To use an existing MongoDB instance, copy `.env.example` to `.env` and set `MONGODB_URI` with a database name. Keep credentials and database files out of Git.
+
+The `users` collection has a unique index on normalized email addresses. Each document in `tickets` holds the reporter, owner ID, issue, location, category, priority, creation time, status, history and notes. A single update changes the status and appends a history entry. Selecting the same status again leaves history unchanged. Demo tickets live in `demo_tickets` and expire after roughly a day.
+
+### API reference
+
+The React client includes `X-DeskFix: 1` on write requests. Ticket endpoints require a signed-in session.
+
+| Method and path | Purpose | Success |
 | --- | --- | --- |
-| POST /api/auth/register | name, email, password, optional staffKey | 201 |
-| POST /api/auth/demo | Create an isolated sample session | 200 |
-| POST /api/auth/login | email, password | 200 |
-| GET /api/auth/me | Session user or null | 200 |
-| POST /api/auth/logout | End session | 204 |
-| POST /api/tickets/:id/notes | text, 1–400 trimmed characters | 201 |
-| GET /api/tickets | Newest first | 200 |
-| POST /api/tickets | title, location, priority, category | 201 |
-| PUT /api/tickets/:id | Replace title, location priority and category | 200 |
-| PATCH /api/tickets/:id | IT staff update status | 200 |
-| DELETE /api/tickets/:id | Remove ticket and history | 204 |
+| `POST /api/auth/register` | Create a student or staff account | 201 |
+| `POST /api/auth/login` | Sign in | 200 |
+| `POST /api/auth/demo` | Start a private practice queue | 200 |
+| `GET /api/auth/me` | Get the current user or null | 200 |
+| `POST /api/auth/logout` | End the session | 204 |
+| `GET /api/tickets` | List accessible tickets, newest first | 200 |
+| `POST /api/tickets` | Create an open ticket | 201 |
+| `PUT /api/tickets/:id` | Edit issue, location, category and priority | 200 |
+| `PATCH /api/tickets/:id` | Change status as IT staff | 200 |
+| `POST /api/tickets/:id/notes` | Add a note | 201 |
+| `DELETE /api/tickets/:id` | Delete a ticket and its history | 204 |
 
-API writes require the X-DeskFix header set to 1 by the client. Unauthenticated ticket requests return 401. Staff-only actions check the session role. A student requesting another student’s ticket receives 404.
+The server trims input and checks issue length (3–90 characters), location (2–50), notes (1–400), category and priority. Invalid fields return 400. Missing authentication returns 401. A student trying to change status receives 403. A ticket outside the user's scope returns 404 on edit, note or delete. Duplicate registration returns 409.
 
-Titles accept 3–90 trimmed characters and locations 2–50. Priorities are Low, Medium or High. Invalid input and IDs return 400, missing tickets return 404, oversized bodies return 413 and unexpected database failures return 500.
+## Testing
 
-## Tests and limitations
+Run `npm.cmd test` from a source checkout or `.\RUN-TESTS.cmd` in the Windows portable package. The integration test starts a disposable MongoDB instance. It requires a local binary or a successful first download even if the app uses another database. If needed, set `MONGOMS_SYSTEM_BINARY` to the installed `mongod` executable.
 
-Run **npm.cmd test**. Three unit tests check normalization, rejected fields and initial history. One integration test exercises the API against a temporary MongoDB database, including password handling, registration, logout, cross-user access, staff permissions, duplicate status updates, edit preservation, invalid IDs and repeated deletion. See [the walkthrough](docs/WALKTHROUGH.md) for manual checks and debugging.
+| Test file | What it verifies |
+| --- | --- |
+| `test/fields.test.js` | Three unit tests cover trimming, excluding unexpected fields, rejecting invalid values and creating the first history entry. |
+| `test/api.test.js` | One integration test covers multiple requests, including registration, ownership, staff actions, history, notes and deletion. |
 
-Local demo for small queues. Passwords are hashed with bcryptjs. Session IDs use an HttpOnly, SameSite Strict cookie. Session data is stored in process memory for up to eight hours. Restarting requires signing in again and preserves MongoDB accounts. No email verification, password recovery, live sync or pagination. Searches happen in the browser. Counts cover the complete queue. Status history tracks transitions only. A live demo uses demo_tickets and an additional server-side owner filter, so its temporary IT staff role cannot access enrolled users’ records. Use fictional data and keep the server local. A public source repository is sufficient for code review. Anyone with server console access can enroll staff in this demo. A real deployment needs controlled staff provisioning, HTTPS, secure cookies, a durable session store and verified identities.
+The Windows run after the uppercase registration change reported **4 passed, 0 failed, 0 skipped**. The extra assertion belongs to the existing integration test. The browser checks below are separate from those four tests. See the [walkthrough](docs/WALKTHROUGH.md) for the account workflow.
 
 ## AI development experience
 
-ChatGPT assisted with the initial implementation, tests and documentation. Code0 activities have not yet been recorded. Complete 3–5 activities in the Code0 VS Code extension, replace each pending entry with actual findings and remove unused rows and these instructions before submission. See [the practice prompts](docs/WALKTHROUGH.md).
+ChatGPT assisted with the initial implementation, tests and documentation. I used the [Code0 extension for VS Code](https://marketplace.visualstudio.com/items?itemName=frigga.code0) to review the project and work on the following tasks. The last three entries describe follow-up work after submission.
 
-| Task | How Code0 helped | What I independently verified or changed | Final outcome |
-| --- | --- | --- | --- |
-| Trace sign-in and logout | Pending | Pending | Pending |
-| Check student isolation | Pending | Pending | Pending |
-| Test note validation | Pending | Pending | Pending |
-| Review category filters | Pending | Pending | Pending |
+| Activity | How Code0 helped | My checks and the outcome |
+| --- | --- | --- |
+| Understand sign-in | Traced the React sign-in screen, session handling and dashboard state. | I opened my student dashboard and saw my own ticket. The review identified the session lookup in `client/Auth.jsx` and the server's session checks in `server/auth.js`. |
+| Review access rules | Explained how the server restricts student queries and separates demo data. | I ran the API test. It checks that a second student sees an empty queue, cannot edit another student's ticket and cannot change status. The test passed. |
+| Check duplicate registrations | Added a request using the registered student's email in uppercase. | I inspected the one-line Git diff and ran the Windows test suite. The API returned the expected 409 conflict and all four tests passed. |
+| Add a priority filter | Added dropdown state, combined filtering and reset behavior in `client/main.jsx`. | I checked the Git diff and opened the rebuilt dashboard. The new control appeared next to Category and the existing Medium ticket appeared under All Priorities. |
+| Review form feedback | Suggested clearer validation messages and a summary of multiple errors. | This was a review only. The recommendations remain open. The browser check below helped identify a specific message to improve. |
+
+**Additional browser checks by ChatGPT** — A separate Chromium run on the rebuilt frontend confirmed the four-ticket demo sequence above. Pressing Tab moved focus from Category to Priority and then to Search. Submitting the empty form focused the Issue field. Entering three spaces for the issue with a valid location produced a combined validation message mentioning several fields. A useful next change would be to identify the blank issue directly. These checks cover a few interactions and do not establish full accessibility compliance.
+
+## Known limitations
+
+- Sessions use an HttpOnly, SameSite Strict cookie and in-memory storage. Restarting the server signs users out while MongoDB retains registered accounts.
+- The local demo has no email verification or password recovery. A public deployment would need controlled staff enrollment, HTTPS, secure cookies and persistent sessions.
+- The browser filters the entire accessible queue. Large deployments would need server-side filtering and pagination. Updates from other users require a refresh.
